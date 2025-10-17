@@ -2,6 +2,7 @@
 #include <random>
 #include <algorithm>
 #include <ctime>
+#include <memory>
 
 #include "chatlogic.h"
 #include "graphnode.h"
@@ -44,6 +45,76 @@ ChatBot::~ChatBot()
 
 //// STUDENT CODE
 ////
+
+ChatBot::ChatBot(const ChatBot &source) {
+std::cout << "ChatBot Copy Constructor" << std::endl;
+if (source._image != nullptr) {
+_image = new wxBitmap(*source._image);
+} else {
+_image = nullptr;
+}
+_image = source._image;
+_currentNode = source._currentNode;
+_rootNode = source._rootNode;
+_chatLogic = source._chatLogic;
+}
+
+ChatBot &ChatBot::operator=(const ChatBot &source) {
+std::cout << "ChatBot Copy Assignment Operator" << std::endl;
+if (this == &source) return *this;
+if (_image != nullptr) {
+    delete _image;
+    _image = nullptr;
+}
+if (source._image != nullptr) {
+    _image = new wxBitmap(*source._image);
+}
+
+_currentNode = source._currentNode;
+_rootNode = source._rootNode;
+_chatLogic = source._chatLogic;
+
+return *this;
+}
+
+ChatBot::ChatBot(ChatBot &&source) noexcept {
+std::cout << "ChatBot Move Constructor" << std::endl;
+_image = source._image;
+source._image = nullptr;
+
+_currentNode = source._currentNode;
+source._currentNode = nullptr;
+
+_rootNode = source._rootNode;
+source._rootNode = nullptr;
+
+_chatLogic = source._chatLogic;
+if(_chatLogic != nullptr) {_chatLogic->SetChatbotHandle(this); }
+source._chatLogic = nullptr;
+}
+
+ChatBot &ChatBot::operator=(ChatBot &&source) noexcept {
+std::cout << "ChatBot Move Assignment Operator" << std::endl;
+if (this == &source) return *this;
+if (_image != nullptr) {
+    delete _image;
+    _image = nullptr;
+}
+_image = source._image;
+source._image = nullptr;
+
+_currentNode = source._currentNode;
+source._currentNode = nullptr;
+
+_rootNode = source._rootNode;
+source._rootNode = nullptr;
+
+_chatLogic = source._chatLogic;
+if(_chatLogic != nullptr) {_chatLogic->SetChatbotHandle(this); }
+source._chatLogic = nullptr;
+
+return *this;
+}
 
 ////
 //// EOF STUDENT CODE
