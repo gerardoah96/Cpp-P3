@@ -140,22 +140,24 @@ void ChatLogic::LoadAnswerGraphFromFile(std::string filename)
                             int childID = std::stoi(childToken->second);
 
                             // get iterator on incoming and outgoing node via ID search
-                            auto parentNode = std::find_if(_nodes.begin(), _nodes.end(), [&parentID](std::unique_ptr<GraphNode> &node) { return node->GetID() == parentID; });
-                            auto childNode = std::find_if(_nodes.begin(), _nodes.end(), [&childID](std::unique_ptr<GraphNode> &node) { return node->GetID() == childID; });
+                            auto parentNode = std::find_if(_nodes.begin(), _nodes.end(), [&parentID](const std::unique_ptr<GraphNode> &node) { return node->GetID() == parentID; });
+                            auto childNode = std::find_if(_nodes.begin(), _nodes.end(), [&childID](const std::unique_ptr<GraphNode> &node) { return node->GetID() == childID; });
 
                             // create new edge
-                            _edges.emplace_back(std::make_unique<GraphEdge>(id));
-                            GraphEdge *edgePtr = _edges.back().get();
+                            auto edge = std::make_unique<GraphEdge>(id);
+                            GraphEdge *edgePtr = edge.get();
                             
-                            edgePtr->SetChildNode(childNode->get());
-                            edgePtr->SetParentNode(parentNode->get());
+                            edge->SetChildNode(childNode->get());
+                            edge->SetParentNode(parentNode->get());
 
                             // find all keywords for current node
-                            AddAllTokensToElement("KEYWORD", tokens, *edgePtr);
+                            AddAllTokensToElement("KEYWORD", tokens, *edge);
 
                             // store reference in child node and parent node
                             (*childNode)->AddEdgeToParentNode(edgePtr);
-                            (*parentNode)->AddEdgeToChildNode(edgePtr);
+                            (*parentNode)->AddEdgeToChildNode(std::move(edge));
+
+                            _edges.push_back(edgePtr);
                         }
 
                         ////
